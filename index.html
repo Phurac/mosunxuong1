@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Mô Học: Mô Liên Kết (50 Câu - Chuyên Sâu)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #007bff; /* Xanh dương chủ đạo */
+            --secondary-color: #6c757d; /* Xám cho điểm nhấn */
+            --success-color: #28a745; /* Xanh lá */
+            --danger-color: #dc3545; /* Đỏ */
+            --neutral-bg: #f8f9fa; /* Nền xám nhạt */
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--neutral-bg);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            transition: background-color 0.3s;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* --- Main Quiz Area --- */
+        .quiz-content {
+            flex: 3;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 4px solid var(--secondary-color);
+            padding-bottom: 15px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        /* --- Result Area --- */
+        #result-area {
+            background: linear-gradient(135deg, #e7f3ff 0%, #e9ffe7 100%);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            display: none; /* Ẩn mặc định */
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: 800;
+            color: var(--success-color);
+            margin: 15px 0;
+        }
+
+        .score-bar-container {
+            height: 25px;
+            background-color: #bdc3c7;
+            border-radius: 12px;
+            margin: 15px 25%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .score-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 1s ease-in-out, background-color 0.5s;
+        }
+
+        /* --- Question List --- */
+        .question-item {
+            margin-bottom: 35px;
+            padding: 25px;
+            border: 1px solid #dcdde1;
+            border-radius: var(--border-radius);
+            background-color: #fdfdfd;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .question-item:hover {
+            border-color: #b2bec3;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .q-text {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05em;
+            transition: all 0.2s;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary-color);
+            background-color: #f4f6f7;
+            transform: translateY(-2px);
+        }
+
+        .option-btn .letter {
+            font-weight: bold;
+            margin-right: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: #adb5bd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1em;
+            flex-shrink: 0; /* Ngăn chặn co lại */
+        }
+
+        /* States */
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: #e6f2ff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+        }
+        .option-btn.selected .letter {
+            background-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-color) !important;
+            background-color: #d4edda !important;
+            color: #155724;
+            font-weight: 600;
+        }
+        .option-btn.correct .letter {
+            background-color: var(--success-color) !important;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger-color) !important;
+            background-color: #f8d7da !important;
+            color: #721c24;
+        }
+        .option-btn.incorrect .letter {
+            background-color: var(--danger-color) !important;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* --- Explanation --- */
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e6f2ff; /* Xanh nhạt */
+            border-left: 6px solid var(--primary-color);
+            border-radius: 8px;
+            font-size: 1em;
+            line-height: 1.5;
+            display: none; /* Ẩn mặc định */
+            color: #004085;
+        }
+        .explanation strong {
+            color: var(--primary-color);
+        }
+
+        .toggle-exp-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 15px;
+            padding: 8px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+        
+        .toggle-exp-btn:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .toggle-exp-btn i {
+            margin-right: 8px;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #adb5bd;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.1s, background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #95a5a6;
+            transform: scale(1.05);
+        }
+        
+        .nav-item.answered { background-color: var(--primary-color); }
+        .nav-item.correct { background-color: var(--success-color); }
+        .nav-item.incorrect { background-color: var(--danger-color); }
+
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            color: white;
+            margin-top: 15px;
+            box-shadow: 0 4px #0056b3;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #0056b3;
+        }
+
+        #submit-btn { background-color: var(--primary-color); }
+        #submit-btn:hover { background-color: #0056b3; }
+        #submit-btn:active { box-shadow: 0 4px #0056b3; }
+
+        #reset-btn { background-color: var(--secondary-color); display: none; }
+        #reset-btn:hover { background-color: #5a6268; }
+        #reset-btn:active { box-shadow: 0 4px #5a6268; }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container { gap: 20px; }
+            .quiz-content { padding: 30px; }
+            .sidebar { min-width: 200px; }
+            .nav-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; padding: 10px; }
+            .quiz-content { padding: 20px; order: 2; }
+            .sidebar { position: static; width: 100%; order: 1; margin-bottom: 20px; }
+            .nav-grid { grid-template-columns: repeat(10, 1fr); max-height: 200px; }
+            .score-bar-container { margin: 15px 10%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="quiz-content">
+        <h1>TRẮC NGHIỆM MÔ HỌC: MÔ LIÊN KẾT</h1>
+        <p class="subtitle"><i class="fas fa-microscope"></i> 50 Câu hỏi chuyên sâu bám sát tài liệu **3.1. Handout MÔ LK.pdf**</p>
+
+        <div id="result-area">
+            <h2><i class="fas fa-trophy"></i> KẾT QUẢ CỦA BẠN</h2>
+            <div class="score-display" id="score-text">0/50</div>
+            <div class="score-bar-container">
+                <div class="score-bar" id="score-bar"></div>
+            </div>
+            <p id="score-message" style="font-size: 1.1em; font-weight: 600; color: var(--primary-color);"></p>
+        </div>
+
+        <div id="questions-container">
+            </div>
+    </div>
+
+    <div class="sidebar">
+        <h3 style="text-align: center;"><i class="fas fa-list-ol"></i> Danh sách câu hỏi</h3>
+        <div class="nav-grid" id="nav-grid">
+            </div>
+        <button id="submit-btn" class="action-btn" onclick="submitQuiz()">
+            <i class="fas fa-paper-plane"></i> NỘP BÀI
+        </button>
+        <button id="reset-btn" class="action-btn" onclick="resetQuiz()">
+            <i class="fas fa-redo"></i> LÀM LẠI BÀI
+        </button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 50 câu hỏi mới (Mô Liên Kết)
+    const quizData = [
+        // 1. Cấu tạo chung & Phân loại (5 Questions)
+        {
+            q: "Mô liên kết có nguồn gốc từ lá thai nào?",
+            a: ["Nội bì", "Ngoại bì", "Trung bì (Trung mô)", "Cả ba lá thai"],
+            correct: 2,
+            desc: "Mô liên kết có nguồn gốc từ **lá thai giữa**, tức là từ **trung mô**."
+        },
+        {
+            q: "Thành phần gian bào (chất gian bào) của mô liên kết bao gồm những gì?",
+            a: ["Chất căn bản và Tế bào liên kết", "Sợi liên kết và Tế bào liên kết", "Dịch mô, Chất căn bản và Các sợi liên kết", "Tế bào liên kết, Mạch máu và Sợi liên kết"],
+            correct: 2,
+            desc: "Thành phần gian bào của mô liên kết gồm: **Dịch mô** (phần lỏng), **Chất căn bản** (phần keo đặc hơn) và **Các sợi liên kết** vùi trong chất căn bản."
+        },
+        {
+            q: "Căn cứ chủ yếu để phân loại mô liên kết thành Mô liên kết chính thức, Mô sụn và Mô xương là gì?",
+            a: ["Số lượng tế bào liên kết", "Sự khác nhau chủ yếu của chất căn bản", "Loại sợi liên kết chiếm ưu thế", "Nguồn gốc phôi thai"],
+            correct: 1,
+            desc: "Mô liên kết được phân loại dựa trên sự khác nhau chủ yếu của **chất căn bản** (mềm ở mô LK chính thức, nhiễm cartilagein ở sụn, nhiễm ossein và muối canxi ở xương)."
+        },
+        {
+            q: "Mô liên kết chính thức được phân thành hai nhóm lớn là mô liên kết thưa và mô liên kết đặc dựa vào tiêu chí nào?",
+            a: ["Tỉ lệ giữa tế bào cố định và tế bào di động", "Tỉ lệ tương đối giữa tế bào và những thành phần gian bào", "Loại collagen chiếm ưu thế", "Mật độ chất căn bản"],
+            correct: 1,
+            desc: "Mô liên kết chính thức được phân loại thành thưa và đặc dựa vào **tỉ lệ tương đối giữa tế bào và những thành phần gian bào** (thành phần sợi)."
+        },
+        {
+            q: "Chức năng nào sau đây KHÔNG phải là chức năng của mô liên kết chính thức?",
+            a: ["Chống đỡ cơ học", "Tích luỹ, dự trữ năng lượng", "Duy trì sự phân cực tế bào", "Bảo vệ cơ thể chống nhiễm khuẩn"],
+            correct: 2,
+            desc: "Chức năng duy trì sự phân cực tế bào là của **Biểu mô** (nhờ phức hợp liên kết). Mô liên kết có chức năng chống đỡ, trao đổi chất, dự trữ năng lượng, và bảo vệ."
+        },
+        
+        // 2. Chất căn bản & GAGs (10 Questions)
+        {
+            q: "Thành phần cấu tạo chủ yếu của chất căn bản liên kết là gì?",
+            a: ["Chỉ có sợi collagen và elastin", "Fibronectin, Laminin và Hyaluronic acid", "Glycosaminoglycan (GAG), Glycoprotein cấu trúc và Dịch mô", "Nước, muối vô cơ và Tế bào mỡ"],
+            correct: 2,
+            desc: "Thành phần chủ yếu là **Glycosaminoglycan** (GAGs), **Glycoprotein cấu trúc** và **Nước/muối vô cơ** tạo thành dịch mô."
+        },
+        {
+            q: "Các phân tử nào có khả năng làm chất căn bản chuyển từ trạng thái loãng (sol) sang trạng thái quánh đặc (gel) và ngược lại?",
+            a: ["Collagenase", "Elastin", "Glycosaminoglycan", "Protein huyết tương"],
+            correct: 2,
+            desc: "**Glycosaminoglycan (GAGs)** có khả năng tham gia vào việc làm chất căn bản chuyển từ trạng thái sol thành trạng thái gel (tăng độ quánh) hoặc ngược lại."
+        },
+        {
+            q: "Loại GAG nào sau đây là thành phần chính của lá đáy (Lamina Densa/Basal Lamina) của màng đáy?",
+            a: ["Hyaluronic acid", "Dermatan sulfate", "Heparan sulfate", "Chondroitin sulfate"],
+            correct: 2,
+            desc: "**Heparan sulfate** có mặt trong lá đáy của màng đáy và tương tác với Collagen typ IV."
+        },
+        {
+            q: "Sự rối loạn nào của chất căn bản liên kết là nguyên nhân dẫn đến tình trạng phù nề mô liên kết?",
+            a: ["Sự giảm tổng hợp GAG", "Sự phá hủy sợi collagen", "Dịch mô trong chất căn bản có nhiều hơn mức bình thường", "Sự tăng sản của nguyên bào sợi"],
+            correct: 2,
+            desc: "Khi **dịch mô trong chất căn bản có nhiều hơn mức bình thường**, mô liên kết ở nơi ấy rơi vào tình trạng **phù nề**."
+        },
+        {
+            q: "Chức năng chính của các Glycoprotein cấu trúc (như Fibronectin, Laminin) trong mô liên kết là gì?",
+            a: ["Dự trữ năng lượng", "Tạo nên tính đàn hồi cho mô", "Thiết lập mối tương tác giữa các tế bào và thành phần ngoại bào", "Chống đông máu"],
+            correct: 2,
+            desc: "Các glycoprotein như **fibronectin, laminin, thrombospondin** có chức năng chính là **thiết lập mối tương tác giữa các tế bào và các thành phần ngoại bào**."
+        },
+        {
+            q: "Tại sao nồng độ protein trong dịch mô lại thấp hơn trong huyết tương?",
+            a: ["Vì dịch mô được tạo ra từ tế bào liên kết", "Vì tính thấm của protein huyết tương của mao mạch thấp", "Vì protein đã được tiêu hoá bởi đại thực bào", "Vì protein đã gắn hết vào các sợi collagen"],
+            correct: 1,
+            desc: "Nồng độ protein trong dịch mô thấp là do **tính thấm của protein huyết tương của mao mạch thấp**."
+        },
+        {
+            q: "Các tổ hợp proteoglycan được hình thành do sự gắn các phân tử proteoglycan với phân tử nào, có sự trợ giúp của protein liên kết?",
+            a: ["Sợi collagen Typ I", "Elastin", "Hyaluronic acid", "Fibronectin"],
+            correct: 2,
+            desc: "Các proteoglycan gắn với **Hyaluronic acid** với sự trợ giúp của những protein liên kết để tạo nên tổ hợp proteoglycan."
+        },
+        {
+            q: "Trước đây, các Glycosaminoglycan (GAG) có khả năng bắt màu khi nhuộm tiêu bản được gọi là gì?",
+            a: ["Glucagon", "Muco-polysaccharide acid (MPS)", "Tropocollagen", "Heparin"],
+            correct: 1,
+            desc: "Thành phần này trước đây được gọi là **muco-polysaccharide acid (MPS)**."
+        },
+        {
+            q: "Loại GAG nào có mặt chủ yếu trong sụn trong và sụn chun?",
+            a: ["Hyaluronic acid", "Keratan sulfate", "Dermatan sulfate", "Chondroitin sulfate"],
+            correct: 3,
+            desc: "**Chondroitin sulfate** có nhiều trong sụn, xương và tương tác với Collagen Typ II (có trong sụn)."
+        },
+        {
+            q: "Đơn vị cấu tạo của GAG là sự trùng hợp của các dưới đơn vị disaccharide gồm:",
+            a: ["Một uronic acid và một hexosamin", "Một amino acid và một carbohydrate", "Một acid béo và một glyceride", "Một purin và một pyrimidine"],
+            correct: 0,
+            desc: "GAG là đại phân tử dạng sợi, được hình thành do sự trùng hợp của các dưới đơn vị disaccharide gồm **một uronic acid và một hexosamin**."
+        },
+        
+        // 3. Sợi liên kết (15 Questions)
+        {
+            q: "Đơn vị cấu tạo hình thái của Sợi collagen dưới kính hiển vi điện tử (EM) là gì?",
+            a: ["Phân tử Tropocollagen", "Sợi võng", "Xơ collagen", "Sợi chun"],
+            correct: 2,
+            desc: "Đơn vị cấu tạo hình thái của sợi collagen là **xơ collagen** (fibril), có đường kính khoảng 50nm."
+        },
+        {
+            q: "Đặc điểm siêu cấu trúc quan trọng nhất của xơ collagen là gì?",
+            a: ["Có lõi elastin vô hình", "Có vân ngang sáng tối theo chu kỳ 68nm", "Có hình ống dài 280nm", "Nhuộm màu đen bằng muối bạc"],
+            correct: 1,
+            desc: "Xơ collagen có những **vân ngang sáng tối theo chu kỳ** (chu kỳ vân sáng-tối là **68nm**)."
+        },
+        {
+            q: "Phân tử Tropocollagen được cấu tạo bởi 3 chuỗi polypeptid xoắn vào nhau, còn được gọi là gì?",
+            a: ["Chuỗi alpha (α)", "Chuỗi beta (β)", "Chuỗi gamma (γ)", "Chuỗi delta (δ)"],
+            correct: 2,
+            desc: "Mỗi phân tử tropocollagen, còn gọi là **chuỗi gamma (γ)**, gồm ba chuỗi polypeptid hay chuỗi alpha (α) xoắn vào nhau."
+        },
+        {
+            q: "Amino acid nào chiếm khoảng 30% tổng lượng trong chuỗi alpha của Tropocollagen?",
+            a: ["Proline", "Hydroxyproline", "Glycine", "Alanine"],
+            correct: 2,
+            desc: "Trong chuỗi alpha, axit amin **Glycine** chiếm khoảng **30%**."
+        },
+        {
+            q: "Collagen Type I, loại collagen phổ biến nhất, có mặt chủ yếu ở đâu?",
+            a: ["Lá đáy của màng đáy", "Sụn trong và sụn chun", "Chân bì da, xương, gân", "Sợi võng ở gan, lách"],
+            correct: 2,
+            desc: "**Typ I collagen** có trong **chân bì da, xương, gân**, cân, sụn xơ."
+        },
+        {
+            q: "Sợi võng (reticulin) được hình thành từ loại collagen nào?",
+            a: ["Collagen Type I", "Collagen Type II", "Collagen Type III", "Collagen Type IV"],
+            correct: 2,
+            desc: "Sợi võng được tạo thành bởi **xơ collagen Typ III**."
+        },
+        {
+            q: "Phương pháp nhuộm đặc trưng nào được dùng để quan sát Sợi võng dưới kính hiển vi quang học?",
+            a: ["Nhuộm H.E (Hematoxylin-Eosin)", "Nhuộm Orcein", "Nhuộm bằng phương pháp ngấm muối bạc", "Nhuộm Resorcin-fuchsin"],
+            correct: 2,
+            desc: "Sợi võng có màu **đen** khi nhuộm bằng **phương pháp ngấm muối bạc** (ngấm bạc)."
+        },
+        {
+            q: "Phần nào của Sợi chun quyết định tính đàn hồi của sợi, và được cấu tạo từ protein nào?",
+            a: ["Vùng ngoại vi, protein Glycoprotein", "Vùng giữa vô hình, protein Elastin", "Vùng giữa vô hình, protein Collagen", "Vùng ngoại vi, protein Keratin"],
+            correct: 1,
+            desc: "Sợi chun có **vùng giữa vô hình là protein Elastin**, quyết định tính đàn hồi của sợi."
+        },
+        {
+            q: "Sợi chun ở thành các mạch máu lớn được chế tiết bởi loại tế bào nào?",
+            a: ["Nguyên bào sợi", "Tế bào nội mô", "Tế bào cơ trơn", "Tế bào mỡ"],
+            correct: 2,
+            desc: "Ở thành các mạch máu lớn có tính đàn hồi cao, elastin (thành phần của sợi chun) được chế tiết bởi **tế bào cơ trơn**."
+        },
+        {
+            q: "Đặc điểm nào của sợi chun giúp nó đàn hồi cao (có thể dài ra 1-1.5 lần)?",
+            a: ["Cấu tạo hình ống của Tropocollagen", "Các phân tử Elastin liên kết bằng cầu nối đồng hoá trị tạo lưới phân tử", "Có vân ngang theo chu kỳ 68nm", "Đường kính mảnh (0.2-1µm)"],
+            correct: 1,
+            desc: "Sợi chun đàn hồi được là do các phân tử elastin liên kết với nhau bằng **cầu nối đồng hoá trị** để tạo thành **lưới phân tử**."
+        },
+        {
+            q: "Collagen Type IV được tổng hợp bởi tế bào nào, ngoài tế bào trung mô?",
+            a: ["Đại thực bào", "Tương bào", "Tế bào biểu mô và tế bào nội mô", "Dưỡng bào"],
+            correct: 2,
+            desc: "Collagen typ IV ở màng đáy do **tế bào biểu mô và tế bào nội mô** tạo ra."
+        },
+        {
+            q: "Khi kéo căng, Sợi chun có thể dài ra tối đa bao nhiêu lần chiều dài ban đầu?",
+            a: ["Gấp 10 lần", "Gấp 2 lần", "Từ một đến một lần rưỡi (1-1.5 lần)", "Gấp 5 lần"],
+            correct: 2,
+            desc: "Sợi chun có tính đàn hồi cao, khi kéo căng có thể dài ra từ **một đến một lần rưỡi** chiều dài ban đầu của sợi."
+        },
+        {
+            q: "Dưới kính hiển vi quang học, Sợi collagen bắt màu gì khi nhuộm bằng Anilin?",
+            a: ["Màu đỏ", "Màu vàng", "Màu xanh", "Màu đen"],
+            correct: 2,
+            desc: "Sợi collagen bắt màu đỏ của Eosin, màu **xanh của Anilin**."
+        },
+        {
+            q: "Loại sợi nào sau đây KHÔNG có mặt trong mô nhầy của dây rốn (chất đông Wharton)?",
+            a: ["Sợi collagen mảnh", "Sợi võng", "Sợi chun", "Cả sợi võng và sợi chun"],
+            correct: 3,
+            desc: "Mô nhầy (trong dây rốn) có sợi collagen mảnh, nhưng **không có sợi võng và sợi chun**."
+        },
+        {
+            q: "Loại collagen nào tương tác với Chondroitin sulfate?",
+            a: ["Type I", "Type II", "Type III", "Type IV"],
+            correct: 1,
+            desc: "Collagen **Typ II** (trong sụn) tương tác với **Chondroitin sulfate**."
+        },
+
+        // 4. Tế bào liên kết (15 Questions)
+        {
+            q: "Loại tế bào nào được coi là ở trạng thái đã hoàn thành quá trình tổng hợp chất, có kích thước nhỏ hơn và nhân đậm màu hơn?",
+            a: ["Nguyên bào sợi", "Tế bào sợi", "Tương bào", "Dưỡng bào"],
+            correct: 1,
+            desc: "**Tế bào sợi** (fibrocyte) được coi là ở trạng thái đã hoàn thành quá trình tổng hợp chất, có kích thước nhỏ, nhân đậm, bào quan kém phát triển."
+        },
+        {
+            q: "Trong bào tương của Nguyên bào sợi hoạt động tích cực, bào quan nào phát triển mạnh để tổng hợp Procollagen và Glycoprotein?",
+            a: ["Ti thể", "Bộ Golgi và Lưới nội bào có hạt (RER)", "Lysosome", "Lưới nội bào không hạt (SER)"],
+            correct: 1,
+            desc: "Nguyên bào sợi đang hoạt động tổng hợp chất tích cực có bào tương rất giàu **lưới nội bào có hạt** và **bộ Golgi phát triển**."
+        },
+        {
+            q: "Enzyme nào do Nguyên bào sợi tổng hợp, tham gia vào quá trình thoái biến sinh học của collagen?",
+            a: ["Elastase", "Hyaluronidase", "Collagenase", "Myosin"],
+            correct: 2,
+            desc: "Nguyên bào sợi tổng hợp **Collagenase**, enzyme tham gia vào quá trình thoái biến sinh học của collagen."
+        },
+        {
+            q: "Tế bào mỡ trắng (mỡ một không bào) có đặc điểm hình thái nhân như thế nào?",
+            a: ["Nhân tròn nằm ở trung tâm tế bào", "Nhân dẹt bị đẩy hẳn về một phía tế bào", "Nhân hình sao nằm giữa các bó sợi", "Nhân hình hạt đậu"],
+            correct: 1,
+            desc: "Tế bào mỡ một không bào (mỡ trắng) có **nhân dẹt bị đẩy hẳn về một phía tế bào**."
+        },
+        {
+            q: "Tế bào nào có chất nhiễm sắc trong nhân sắp xếp như hình 'nan hoa bánh xe' (Spoke-wheel chromatin)?",
+            a: ["Nguyên bào sợi", "Dưỡng bào", "Đại thực bào", "Tương bào"],
+            correct: 3,
+            desc: "Tế bào **Tương bào** (Plasma cell) có chất nhiễm sắc trong nhân là những khối lớn, sắp xếp như **hình nan hoa bánh xe**."
+        },
+        {
+            q: "Sản phẩm chế tiết chính của Tương bào là gì?",
+            a: ["Histamine", "Heparin", "Enzyme collagenase", "Kháng thể (Immunoglobulin)"],
+            correct: 3,
+            desc: "Tương bào là tế bào tham gia đáp ứng miễn dịch, có bào tương giàu RER/Golgi, chức năng chính là chế tiết **Kháng thể** (Protein)."
+        },
+        {
+            q: "Hạt chế tiết trong bào tương của Dưỡng bào (Mast cell) chứa những chất nào sau đây?",
+            a: ["Actin và Myosin", "Heparin và Histamin", "Collagenase và Elastase", "Glycogen và Triglyceride"],
+            correct: 1,
+            desc: "Hạt của dưỡng bào chứa **Heparin** (chất chống đông máu) và **Histamin** (chất làm tăng tính thấm thành mạch máu)."
+        },
+        {
+            q: "Đại thực bào có nguồn gốc từ loại tế bào nào trong máu?",
+            a: ["Bạch cầu ái kiềm", "Bạch cầu đơn nhân lớn (Monocyte)", "Bạch cầu lympho", "Hồng cầu"],
+            correct: 1,
+            desc: "Trong mô liên kết, **bạch cầu đơn nhân** (Monocyte) từ máu biệt hoá thành **đại thực bào**."
+        },
+        {
+            q: "Tế bào nào trong 'Hệ thống đại thực bào-đơn nhân' có mặt ở mô xương?",
+            a: ["Tế bào Kupffer", "Huỷ cốt bào", "Vi bào đệm", "Đại thực bào ở thành phế nang"],
+            correct: 1,
+            desc: "**Huỷ cốt bào** (Osteoclast) là một loại tế bào thuộc hệ thống đại thực bào-đơn nhân, có chức năng phá huỷ mô xương."
+        },
+        {
+            q: "Chức năng quan trọng nào của Đại thực bào có ý nghĩa trong đáp ứng miễn dịch của cơ thể?",
+            a: ["Tổng hợp sợi collagen", "Tích trữ lipid", "Trình diện kháng nguyên", "Chế tiết Histamine"],
+            correct: 2,
+            desc: "Đại thực bào không chỉ thực bào mà còn gắn một phần vật chất kháng nguyên ở màng bào tương để **trình diện kháng nguyên** cho các tế bào có thẩm quyền miễn dịch."
+        },
+        {
+            q: "Tế bào võng có vai trò gì trong các cơ quan tạo huyết như tuỷ xương, lách?",
+            a: ["Vận chuyển máu", "Tạo sợi võng và tham gia đáp ứng miễn dịch", "Dự trữ mỡ trắng", "Tổng hợp collagen Type I"],
+            correct: 1,
+            desc: "Chức năng của tế bào võng là **tạo sợi võng** và **tham gia vào đáp ứng miễn dịch** của cơ thể."
+        },
+        {
+            q: "Tế bào nội mô lợp mặt trong thành mạch máu và mạch bạch huyết có hình thái là biểu mô loại nào?",
+            a: ["Lát tầng sừng hóa", "Vuông đơn", "Trụ đơn", "Lát đơn"],
+            correct: 3,
+            desc: "Tế bào nội mô có hình đa diện dẹt, nằm sát nhau tạo thành **biểu mô lát đơn**."
+        },
+        {
+            q: "Loại tế bào nào được xếp vào nhóm tế bào cố định trong mô liên kết chính thức?",
+            a: ["Bạch cầu có hạt", "Tương bào", "Đại thực bào", "Nguyên bào sợi"],
+            correct: 3,
+            desc: "Nguyên bào sợi, tế bào mỡ, tế bào nội mô, tế bào võng là nhóm tế bào **cố định** (đời sống dài). Tương bào, đại thực bào là nhóm di động."
+        },
+        {
+            q: "Tế bào trung mô (mesenchymal cell) có đặc điểm siêu cấu trúc là gì?",
+            a: ["Bào tương giàu RER và Golgi", "Nhân chứa những khối chất nhiễm sắc thô, bào tương nghèo nàn", "Chứa nhiều giọt mỡ nhỏ", "Chứa đầy các hạt ưa base dị sắc"],
+            correct: 1,
+            desc: "Đặc điểm siêu cấu trúc của tế bào trung mô là **nhân tế bào chứa những khối chất nhiễm sắc thô, bào tương nghèo nàn** chứa ít ti thể và lưới nội bào."
+        },
+        {
+            q: "Tế bào Cơ-biểu mô có mặt trong phần chế tiết của tuyến ngoại tiết, còn tế bào nào tương đương có mặt trong mô liên kết thưa và có khả năng biệt hoá thành tế bào cơ trơn của thành mạch máu tân tạo?",
+            a: ["Tế bào mỡ", "Tế bào quanh mạch", "Tương bào", "Dưỡng bào"],
+            correct: 1,
+            desc: "**Tế bào quanh mạch (Pericyte)** có đặc điểm của tế bào trung mô và có thể biệt hoá thành tế bào cơ của thành mạch máu tân tạo."
+        },
+
+        // 5. Phân loại Mô LK Chính thức (10 Questions)
+        {
+            q: "Mô liên kết thưa là loại mô phổ biến nhất trong cơ thể, có đặc điểm nào sau đây?",
+            a: ["Giàu thành phần sợi, ít tế bào", "Giàu mạch máu, giàu tế bào, sợi mỏng", "Chỉ có sợi collagen loại I", "Không có tế bào di động"],
+            correct: 1,
+            desc: "Mô liên kết thưa là loại mô phổ biến, **giàu mạch máu**, giàu tế bào liên kết và các sợi mỏng, mềm."
+        },
+        {
+            q: "Loại mô liên kết đặc nào có ở chân bì của da và các bao xơ của các cơ quan (gan, lách, hạch)?",
+            a: ["Mô liên kết đặc định hướng", "Mô liên kết thưa", "Mô liên kết đặc không định hướng", "Mô nhầy"],
+            correct: 2,
+            desc: "Các cấu trúc này được tạo thành từ **Mô liên kết đặc không định hướng**."
+        },
+        {
+            q: "Đặc điểm cấu tạo của Mô mỡ nâu (Brown Adipose Tissue) là gì?",
+            a: ["Tế bào mỡ một không bào, nhân dẹt sát màng", "Tế bào mỡ trong bào tương có nhiều giọt mỡ nhỏ, nhân hình cầu ở trung tâm", "Giàu collagen Type III", "Chủ yếu là tế bào võng"],
+            correct: 1,
+            desc: "Mô mỡ nâu gồm những tế bào mỡ trong bào tương có **nhiều giọt mỡ nhỏ**, **nhân hình cầu ở trung tâm** tế bào."
+        },
+        {
+            q: "Cấu trúc Gân (Tendon) là ví dụ điển hình cho loại mô liên kết nào?",
+            a: ["Mô liên kết đặc không định hướng", "Mô liên kết thưa", "Mô liên kết đặc định hướng", "Mô võng"],
+            correct: 2,
+            desc: "Gân là những dây xơ nối với xương, có các sợi collagen xếp theo cùng một hướng, thuộc loại **Mô liên kết đặc định hướng**."
+        },
+        {
+            q: "Mô nhầy (Mucous CT) tồn tại ở cơ quan nào của người trưởng thành?",
+            a: ["Dây rốn", "Chất hoạt dịch", "Tủy răng", "Màng bụng"],
+            correct: 2,
+            desc: "Mô nhầy thường thấy trong phôi thai (dây rốn), nhưng chỉ tồn tại ở **tủy răng** người trưởng thành."
+        },
+        {
+            q: "Tế bào gân thực chất là loại tế bào nào của mô liên kết?",
+            a: ["Nguyên bào sợi", "Tế bào sợi", "Tế bào võng", "Tế bào mỡ"],
+            correct: 1,
+            desc: "Tế bào gân thực chất là **tế bào sợi** (fibrocyte), thưa thớt, nằm xen kẽ giữa các bó sợi collagen."
+        },
+        {
+            q: "Màng bụng, màng phổi, màng tim là những lớp mỏng mô liên kết thưa, được lợp bởi một lớp biểu mô lát đơn gọi là gì?",
+            a: ["Nội mô", "Trung biểu mô", "Thượng bì", "Biểu mô chuyển tiếp"],
+            correct: 1,
+            desc: "Các thanh mạc này được lợp bởi một lớp biểu mô lát đơn gọi là **lớp trung biểu mô** (Mesothelium)."
+        },
+        {
+            q: "Đặc điểm nào của Dây chằng (Ligament) phân biệt nó với Gân (Tendon)?",
+            a: ["Đều là mô liên kết đặc định hướng", "Chỉ có sợi collagen", "Có chứa thêm những sợi chun nhỏ", "Không có tế bào sợi"],
+            correct: 2,
+            desc: "Dây chằng là mô liên kết đặc định hướng, nhưng có chứa thêm **những sợi chun nhỏ** xen kẽ giữa các bó sợi collagen."
+        },
+        {
+            q: "Mô võng là thành phần sợi nâng đỡ nhu mô của các cơ quan nào sau đây?",
+            a: ["Thành động mạch chủ, Gân", "Tuỷ xương, Lách, Hạch bạch huyết", "Chân bì da, Giác mạc", "Sụn trong, Xương"],
+            correct: 1,
+            desc: "Mô võng tạo thành nền của các cơ quan tạo huyết và sinh lympho bào như **tuỷ xương, lách, hạch bạch huyết**."
+        },
+        {
+            q: "Mô liên kết đặc nào được gọi là mô chun?",
+            a: ["Mô liên kết đặc định hướng", "Mô liên kết đặc không định hướng", "Mô võng", "Một loại riêng biệt của mô liên kết đặc"],
+            correct: 3,
+            desc: "Mô liên kết đặc có thể xếp thành 3 loại: mô liên kết đặc không định hướng, mô liên kết đặc định hướng và **mô chun**."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    const userAnswers = new Array(quizData.length).fill(null);
+    let isSubmitted = false;
+
+    // DOM Elements
+    const quizContainer = document.getElementById('questions-container');
+    const navGrid = document.getElementById('nav-grid');
+    const scoreText = document.getElementById('score-text');
+    const scoreBar = document.getElementById('score-bar');
+    const scoreMessage = document.getElementById('score-message');
+    const resultArea = document.getElementById('result-area');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Initialize
+    function init() {
+        renderQuestions();
+        renderNav();
+    }
+
+    function renderQuestions() {
+        quizContainer.innerHTML = quizData.map((item, index) => `
+            <div class="question-item" id="q-${index}">
+                <div class="q-text">Câu ${index + 1}: ${item.q}</div>
+                <div class="options-grid">
+                    ${item.a.map((opt, i) => `
+                        <div class="option-btn" onclick="selectOption(${index}, ${i})" id="opt-${index}-${i}">
+                            <div class="letter">${String.fromCharCode(65 + i)}</div>
+                            <div>${opt}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderNav() {
+        navGrid.innerHTML = quizData.map((_, index) => `
+            <a href="#q-${index}" class="nav-item" id="nav-${index}">
+                ${index + 1}
+            </a>
+        `).join('');
+    }
+
+    // Logic
+    window.selectOption = (qIndex, oIndex) => {
+        if (isSubmitted) return;
+        
+        userAnswers[qIndex] = oIndex;
+        
+        // Update UI
+        document.querySelectorAll(`#q-${qIndex} .option-btn`).forEach(btn => btn.classList.remove('selected'));
+        document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+        
+        // Update Nav
+        document.getElementById(`nav-${qIndex}`).classList.add('answered');
+    };
+
+    window.submitQuiz = () => {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (answeredCount < quizData.length) {
+            if (!confirm(`Bạn mới trả lời ${answeredCount}/${quizData.length} câu. Bạn có chắc chắn muốn nộp bài?`)) {
+                return;
+            }
+        } else {
+            if (!confirm('Bạn có chắc chắn muốn nộp bài và xem kết quả?')) return;
+        }
+        
+        isSubmitted = true;
+        score = 0;
+        
+        // Check answers
+        userAnswers.forEach((ans, index) => {
+            const correct = quizData[index].correct;
+            const navItem = document.getElementById(`nav-${index}`);
+            const qItem = document.getElementById(`q-${index}`);
+
+            // Create and append explanation
+            const exp = document.createElement('div');
+            exp.className = 'explanation';
+            exp.id = `exp-${index}`;
+            exp.innerHTML = `<strong>Giải thích:</strong> ${quizData[index].desc}`;
+            
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'toggle-exp-btn';
+            toggleBtn.innerHTML = '<i class="far fa-lightbulb"></i> Xem giải thích';
+            toggleBtn.onclick = () => {
+                const isHidden = exp.style.display === 'none' || exp.style.display === '';
+                exp.style.display = isHidden ? 'block' : 'none';
+                toggleBtn.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i> Ẩn giải thích' : '<i class="far fa-lightbulb"></i> Xem giải thích';
+            };
+            qItem.appendChild(toggleBtn);
+            qItem.appendChild(exp);
+
+
+            // Highlight options
+            const options = document.querySelectorAll(`#q-${index} .option-btn`);
+            
+            options[correct].classList.add('correct');
+            
+            if (ans === correct) {
+                score++;
+                navItem.classList.add('correct');
+                navItem.classList.remove('answered');
+            } else {
+                navItem.classList.add('incorrect');
+                navItem.classList.remove('answered');
+                if (ans !== null) {
+                    options[ans].classList.add('incorrect');
+                }
+            }
+            
+            // Disable clicks
+            options.forEach(btn => btn.classList.add('disabled'));
+        });
+
+        // Show Results
+        const percent = (score / quizData.length) * 100;
+        scoreText.textContent = `${score}/${quizData.length}`;
+        scoreBar.style.width = `${percent}%`;
+        
+        if (percent === 100) scoreMessage.textContent = "Tuyệt vời! Bạn đã hoàn thành xuất sắc toàn bộ bài kiểm tra về Mô Liên Kết! 🎉";
+        else if (percent >= 80) scoreMessage.textContent = "Rất xuất sắc! Bạn đã nắm vững kiến thức chuyên sâu về Mô Liên Kết. 💪";
+        else if (percent >= 60) scoreMessage.textContent = "Khá tốt! Hãy xem lại các câu sai, đặc biệt là phần cấu trúc siêu vi và phân loại chi tiết. 👍";
+        else scoreMessage.textContent = "Cần cố gắng hơn ở phần chuyên sâu! Hãy đọc kỹ lại tài liệu và xem phần giải thích nhé. 🤓";
+
+        resultArea.style.display = 'block';
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.resetQuiz = () => {
+        if (!confirm('Làm lại bài thi sẽ xóa hết kết quả cũ và tất cả câu trả lời của bạn?')) return;
+        isSubmitted = false;
+        userAnswers.fill(null);
+        score = 0;
+        
+        // Reset UI
+        renderQuestions();
+        renderNav();
+        resultArea.style.display = 'none';
+        submitBtn.style.display = 'block';
+        resetBtn.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Start
+    document.addEventListener('DOMContentLoaded', init); // Đảm bảo init được gọi sau khi DOM load
+</script>
+
+</body>
+</html>
